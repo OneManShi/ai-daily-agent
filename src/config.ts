@@ -7,7 +7,8 @@ const PROJECT_ROOT = resolve(import.meta.dirname, "..");
 
 /** 非密钥配置（可被 config.local.json 覆盖） */
 const DEFAULTS = {
-  feedUrls: ["http://127.0.0.1:4000/feeds/all.rss"],
+  // 用 JSON Feed 格式：items 自带 author.name（公众号名），rss/atom 格式没有
+  feedUrls: ["http://127.0.0.1:4000/feeds/all.json"],
   feedLimit: 20,
   contentMaxChars: 8000,
   deepseekModel: "deepseek-chat",
