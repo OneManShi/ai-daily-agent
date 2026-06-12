@@ -8,8 +8,8 @@ services:
     ports:
       - "4000:4000"
     environment:
-      # 登录后台用的密码，自己改一个，别用默认
-      - AUTH_CODE=111111
+      # 登录后台用的密码，真实值放本目录 .env 文件（不进 git）：WEWE_AUTH_CODE=你的密码
+      - AUTH_CODE=${WEWE_AUTH_CODE:-change-me}
       # 用内置 sqlite，零额外数据库
       - DATABASE_TYPE=sqlite
       - DATABASE_URL=file:../data/wewe-rss.db
