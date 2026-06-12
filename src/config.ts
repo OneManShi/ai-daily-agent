@@ -15,7 +15,7 @@ const DEFAULTS = {
   deepseekBaseUrl: "https://api.deepseek.com",
   outputDir: resolve(PROJECT_ROOT, "日报"),
   seenFile: resolve(PROJECT_ROOT, "data", "seen.json"),
-  topics: ["Agent", "RAG", "多模态", "大模型与训练", "工程实践", "行业动态"],
+  topics: ["Agent", "RAG", "多模态", "大模型与训练", "工程实践", "面试经验", "行业动态"],
 };
 
 /**

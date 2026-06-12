@@ -33,6 +33,8 @@ export interface Summary {
   topic: string;
   /** 抽取出的论文 / 仓库链接 */
   refs: string[];
+  /** 面试考点：这篇知识在面试中会怎么被问、该怎么答 */
+  interviewPoints: { q: string; a: string }[];
   /** 摘要生成失败时为 true（降级：只有标题+链接） */
   failed?: boolean;
 }

@@ -12,7 +12,8 @@ function buildSystemPrompt(topics: string[]): string {
   "deepRead": "技术精读，markdown 格式",
   "quiz": [{"q": "自测题", "a": "答案"}, ...],   // 2-3 道，逼读者过脑，答案要完整能自学
   "topic": "主题标签",
-  "refs": ["文中提到的 arXiv/GitHub/官方文档等链接", ...]
+  "refs": ["文中提到的 arXiv/GitHub/官方文档等链接", ...],
+  "interviewPoints": [{"q": "面试官可能怎么问", "a": "高分回答要点"}, ...]   // 0-3 条，见下方要求
 }
 
 deepRead 写作要求（最重要）：
@@ -22,7 +23,14 @@ deepRead 写作要求（最重要）：
 - 不要泛泛复述和喊口号；如果原文是营销/招聘/无技术含量的内容，deepRead 直说"本文无技术干货"并一句话概括即可，quiz 给空数组
 - 长度与内容含金量匹配：干货多则 500-800 字，水文则 50 字
 
+interviewPoints 写作要求（读者正在准备 AI/Agent 方向的面试）：
+- 站在面试官角度：这篇文章里的知识点，在大模型/Agent 岗位面试中会以什么问题形式出现？
+- q 用面试官的真实口吻（如"讲讲 RAG 和长上下文的取舍"），a 给出高分回答要点（结构化、有深度信号、控制在 150 字内）
+- 只从文章真实内容出发，最多 3 条；如果是面经/面试复盘类文章，这部分是重点，把文中出现的面试题和考察点全部提炼出来（可超过 3 条）
+- 文章内容与面试无关联时给空数组，不要硬凑
+
 topic 必须从这个清单里选最贴切的一个：${topics.join("、")}
+（面经/面试复盘类文章选"面试经验"）
 
 如果文章正文含微信页面噪音（如"Scan to Follow"），直接忽略。`;
 }
@@ -45,20 +53,25 @@ interface RawSummary {
   quiz?: unknown;
   topic?: unknown;
   refs?: unknown;
+  interviewPoints?: unknown;
+}
+
+/** 校验 {q, a} 数组（quiz 与 interviewPoints 共用） */
+function qaList(raw: unknown): { q: string; a: string }[] {
+  return Array.isArray(raw)
+    ? raw.filter((x): x is { q: string; a: string } => !!x && typeof x.q === "string" && typeof x.a === "string")
+    : [];
 }
 
 /** 校验并规整 LLM 返回（LLM 输出不可全信，逐字段兜底）。导出仅为单测。 */
 export function normalize(raw: RawSummary, topics: string[]): Summary {
-  const quiz = Array.isArray(raw.quiz)
-    ? raw.quiz
-        .filter((x): x is { q: string; a: string } => !!x && typeof x.q === "string" && typeof x.a === "string")
-    : [];
   return {
     outline: Array.isArray(raw.outline) ? raw.outline.map(String) : [],
     deepRead: typeof raw.deepRead === "string" ? raw.deepRead : "",
-    quiz,
+    quiz: qaList(raw.quiz),
     topic: typeof raw.topic === "string" && topics.includes(raw.topic) ? raw.topic : topics[topics.length - 1],
     refs: Array.isArray(raw.refs) ? raw.refs.map(String) : [],
+    interviewPoints: qaList(raw.interviewPoints),
   };
 }
 
@@ -70,6 +83,7 @@ function failedSummary(item: DigestItem, topics: string[]): Summary {
     quiz: [],
     topic: topics[topics.length - 1],
     refs: [],
+    interviewPoints: [],
     failed: true,
   };
 }

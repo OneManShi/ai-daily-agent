@@ -9,7 +9,7 @@ function art(id: string, title: string): Article {
 }
 
 function sum(topic: string): Summary {
-  return { outline: [], deepRead: "x", quiz: [], topic, refs: [] };
+  return { outline: [], deepRead: "x", quiz: [], topic, refs: [], interviewPoints: [] };
 }
 
 const TOPICS = ["Agent", "RAG", "行业动态"];

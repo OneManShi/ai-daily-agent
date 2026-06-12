@@ -11,7 +11,7 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "html-to-text": "^9.0.5",
-    "rss-parser": "^3.13.0"
+    "marked": "^18.0.5"
   },
   "devDependencies": {
     "@types/html-to-text": "^9.0.4",
