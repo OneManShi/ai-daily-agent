@@ -1,6 +1,8 @@
 @echo off
-rem AI 学习日报 Agent — 手动双击运行 / Windows 任务计划程序调用
+rem AI daily digest agent - manual run / Windows Task Scheduler entry
 chcp 65001 >nul
 cd /d "%~dp0"
 if not exist logs mkdir logs
-call npm start >> "logs\%date:~0,4%-%date:~5,2%-%date:~8,2%.log" 2>&1
+rem Get date via PowerShell to avoid locale-dependent %%date%% parsing
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd"') do set TODAY=%%i
+call npm start >> "logs\%TODAY%.log" 2>&1
