@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  wewe-rss:
+    image: cooderl/wewe-rss-sqlite:latest
+    container_name: wewe-rss
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      # 登录后台用的密码，自己改一个，别用默认
+      - AUTH_CODE=111111
+      # 用内置 sqlite，零额外数据库
+      - DATABASE_TYPE=sqlite
+      - DATABASE_URL=file:../data/wewe-rss.db
+      # 生成的 RSS 链接里的域名，本机就用 localhost:4000
+      - SERVER_ORIGIN_URL=http://localhost:4000
+      # 关键：全文模式，RSS 里带文章正文，agent 才能做精读
+      - FEED_MODE=fulltext
+    volumes:
+      # 数据库持久化到本地，容器删了订阅也不丢
+      - ./data:/app/data

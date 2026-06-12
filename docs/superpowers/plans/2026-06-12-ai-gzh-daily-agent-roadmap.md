@@ -128,6 +128,14 @@ interface Digest {
 
 ## 5. 重点提示（接手者容易踩的坑）
 
+- **⚠️ feed 极大（实测发现）**：wewe-rss 开了 `FEED_MODE=fulltext`，每篇文章的 `content:encoded`
+  是一整页完整 HTML（含脚本/样式/内嵌图，**单篇约 3MB，2 篇就 5.9MB**）。因此：
+  - 拉取时**务必用 `?limit=N` 限制条数**（如 `all.rss?limit=20`），别一次拉全部。
+  - 拿到后**立刻用 readability / html-to-text 类库抽出正文纯文本**，丢掉脚本样式，
+    再按配置上限截断，才喂给 DeepSeek。否则又贵又爆 token。
+  - 别在浏览器里直接开 all.rss（会 OOM 崩溃），调试时加 `?limit=2`。
+  - 实测可用的拉取方式：`curl --noproxy '*' "http://127.0.0.1:4000/feeds/all.rss?limit=2"`
+    （本机有代理，agent 调用时要绕过代理直连 localhost）。
 - **prompt 是这个项目的灵魂**（第5步）。总结器 prompt 要明确：面向 AI 技术读者，提取新方法/原理/结果/与已有方案区别，**保留 arXiv/GitHub/模型名/术语中英对照**，不要泛泛复述。多拿几篇真实文章调到满意。
 - **markSeen 放在最后**：推送成功后才标记已读，否则中途失败会永久丢掉那批文章。
 - **正文截断**：公众号长文很长，喂 DeepSeek 前按配置上限截断，控制 token。
